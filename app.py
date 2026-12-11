@@ -139,6 +139,7 @@ def resolve_outlook_address(outlook, name_or_email):
 
 def send_report(df):
     try:
+        import pythoncom
         import win32com.client
     except ImportError:
         return (
@@ -148,48 +149,54 @@ def send_report(df):
             "アプリを再起動してください。",
         )
 
-    outlook = win32com.client.Dispatch("Outlook.Application")
-    manager_address = resolve_outlook_address(outlook, MANAGER_EMAIL)
-    if not manager_address:
-        return False, "管理者のメールアドレスを解決できません。"
+    pythoncom.CoInitialize()
+    try:
+        outlook = win32com.client.Dispatch("Outlook.Application")
+        manager_address = resolve_outlook_address(outlook, MANAGER_EMAIL)
+        if not manager_address:
+            return False, "管理者のメールアドレスを解決できません。"
 
-    assignees = sorted(
-        {
-            assignee
-            for value in df["担当者"]
-            for assignee in split_assignees(value)
-        }
-    )
-
-    sent = []
-    unresolved = []
-
-    for assignee in assignees:
-        address = resolve_outlook_address(outlook, assignee)
-        if not address:
-            unresolved.append(assignee)
-            continue
-
-        personal = df[
-            df["担当者"].apply(
-                lambda value: assignee in split_assignees(value)
-            )
-        ]
-        mail = outlook.CreateItem(0)
-        mail.To = address
-        mail.CC = manager_address
-        mail.Subject = f"【Cost_Coupa確認】未入力項目一覧（{len(personal)}件）"
-        mail.HTMLBody = html_report(personal)
-        mail.Send()
-        sent.append(address)
-
-    if sent:
-        return True, f"{len(sent)}名の担当者へ送信しました。" + (
-            " 解決できない担当者: " + ", ".join(unresolved)
-            if unresolved
-            else ""
+        assignees = sorted(
+            {
+                assignee
+                for value in df["担当者"]
+                for assignee in split_assignees(value)
+            }
         )
-    return False, "担当者のメールアドレスを解決できませんでした。"
+
+        sent = []
+        unresolved = []
+
+        for assignee in assignees:
+            address = resolve_outlook_address(outlook, assignee)
+            if not address:
+                unresolved.append(assignee)
+                continue
+
+            personal = df[
+                df["担当者"].apply(
+                    lambda value: assignee in split_assignees(value)
+                )
+            ]
+            mail = outlook.CreateItem(0)
+            mail.To = address
+            mail.CC = manager_address
+            mail.Subject = (
+                f"【Cost_Coupa確認】未入力項目一覧（{len(personal)}件）"
+            )
+            mail.HTMLBody = html_report(personal)
+            mail.Send()
+            sent.append(address)
+
+        if sent:
+            return True, f"{len(sent)}名の担当者へ送信しました。" + (
+                " 解決できない担当者: " + ", ".join(unresolved)
+                if unresolved
+                else ""
+            )
+        return False, "担当者のメールアドレスを解決できませんでした。"
+    finally:
+        pythoncom.CoUninitialize()
 
 
 st.set_page_config(page_title="Cost_Coupa未入力チェック", layout="wide")
