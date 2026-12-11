@@ -111,10 +111,13 @@ def html_report(df):
         for row in df.itertuples(index=False, name=None)
     )
     return (
-        "<html><body>"
+        '<html><body style="font-family:\'Meiryo UI\',sans-serif;font-size:11pt">'
+        "<p>購買＆立替のPlanner入力に未入力の項目があります。<br>"
+        "Plannerに入力をお願いいたします。</p>"
         "<p>Cost_Coupaシートで担当者に指定された未入力項目を抽出しました。</p>"
         f"<p>該当件数: {len(df)}件</p>"
-        '<table style="border-collapse:collapse" border="1" cellpadding="6">'
+        '<table style="border-collapse:collapse;font-family:\'Meiryo UI\',sans-serif;'
+        'font-size:11pt" border="1" cellpadding="6">'
         f"<thead><tr>{headers}</tr></thead><tbody>{rows}</tbody></table>"
         "</body></html>"
     )
