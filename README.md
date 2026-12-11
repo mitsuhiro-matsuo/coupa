@@ -1,6 +1,10 @@
 # Cost_Coupa missing-field checker
 
-Run the Streamlit app with `run_streamlit.bat`, then upload `Summary.xlsx`.
+Install the dependencies with `py -m pip install -r requirements.txt`, then
+run the Streamlit app with `run_streamlit.bat` and upload `Summary.xlsx`.
+Restart the app after installing dependencies. Email sending uses pywin32 to
+connect to the Outlook desktop application.
+
 The app checks the `Cost_Coupa` sheet for missing values in:
 
 - 13.PO Number

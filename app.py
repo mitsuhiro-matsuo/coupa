@@ -138,7 +138,12 @@ def send_report(df):
     try:
         import win32com.client
     except ImportError:
-        return False, "Outlook連携ライブラリ（pywin32）が利用できません。"
+        return (
+            False,
+            "pywin32が見つかりません。"
+            " `py -m pip install -r requirements.txt`を実行し、"
+            "アプリを再起動してください。",
+        )
 
     outlook = win32com.client.Dispatch("Outlook.Application")
     manager_address = resolve_outlook_address(outlook, MANAGER_EMAIL)
